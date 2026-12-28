@@ -165,12 +165,70 @@ export default function App() {
     });
     const r1Pct = slots ? Math.round((h1 / slots) * 100) : 0;
     const r2Pct = slots ? Math.round((h2 / slots) * 100) : 0;
-    return { total, r1Pct, r2Pct, shift: r2Pct - r1Pct };
+
+    // Station-by-station Round 1 vs Round 2 Human %
+    const byStation = STATIONS.map((s) => {
+      const c1 = allVisitors.filter((v) => v.r1?.[s.id]).length;
+      const c2 = allVisitors.filter((v) => v.r2?.[s.id]).length;
+      const human1 = allVisitors.filter((v) => v.r1?.[s.id] === "human").length;
+      const human2 = allVisitors.filter((v) => v.r2?.[s.id] === "human").length;
+      return {
+        id: s.id,
+        name: s.name,
+        r1Pct: c1 ? Math.round((human1 / c1) * 100) : 0,
+        r2Pct: c2 ? Math.round((human2 / c2) * 100) : 0,
+      };
+    });
+
+    // Wealth-tier comparison: Poor (€60), Middle Class (€100), Rich (€300)
+    const tiers = [
+      { key: "poor", label: "Poor (€60)", budget: 60, barClass: "bg-[#D97A5A]" },
+      { key: "mid", label: "Middle Class (€100)", budget: 100, barClass: "bg-[#CFA268]" },
+      { key: "rich", label: "Rich (€300)", budget: 300, barClass: "bg-[#6FB3C8]" },
+    ].map((t) => {
+      const group = allVisitors.filter((v) => Number(v.budget) === t.budget);
+      const gSlots = group.length * STATIONS.length;
+      let gH1 = 0, gH2 = 0, spentSum = 0;
+      group.forEach((v) => {
+        STATIONS.forEach((s) => {
+          if (v.r1?.[s.id] === "human") gH1++;
+          if (v.r2?.[s.id] === "human") gH2++;
+          const side = v.r1?.[s.id];
+          if (side) spentSum += s[side].price;
+        });
+      });
+      return {
+        ...t,
+        count: group.length,
+        avgSpent: group.length ? Math.round(spentSum / group.length) : 0,
+        r1Pct: gSlots ? Math.round((gH1 / gSlots) * 100) : 0,
+        r2Pct: gSlots ? Math.round((gH2 / gSlots) * 100) : 0,
+      };
+    });
+
+    // Decision drivers & Preferred vs. Affordable breakdowns
+    const drivers = ["Price", "Quality", "Authenticity", "Emotional Value"].map((label) => {
+      const count = allVisitors.filter((v) => v.driver === label).length;
+      return { label, count, pct: total ? Math.round((count / total) * 100) : 0 };
+    });
+
+    const affords = ["What I preferred", "What I could afford", "A mix of both"].map((label) => {
+      const count = allVisitors.filter((v) => v.afford === label).length;
+      return { label, count, pct: total ? Math.round((count / total) * 100) : 0 };
+    });
+
+    // Switch rate: how many visitors changed at least 1 station from R1 to R2
+    const switchers = allVisitors.filter((v) =>
+      STATIONS.some((s) => v.r1?.[s.id] && v.r2?.[s.id] && v.r1[s.id] !== v.r2[s.id])
+    ).length;
+    const switchPct = total ? Math.round((switchers / total) * 100) : 0;
+
+    return { total, r1Pct, r2Pct, shift: r2Pct - r1Pct, switchPct, byStation, tiers, drivers, affords };
   }, [allVisitors]);
 
   return (
     <div className="min-h-screen bg-[#0E0B09] text-[#F2EAE0] p-4 sm:p-8 font-sans">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-5xl mx-auto">
         <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-white/15">
           <h1 className="text-xl font-bold tracking-wide">THE HUMAN VS. MACHINE MARKETPLACE</h1>
           <div className="flex gap-2">
@@ -185,7 +243,8 @@ export default function App() {
 
         {isWall ? (
           <div className="space-y-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {/* Top KPIs */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10">
                 <div className="text-xs text-[#B8A996] uppercase">Visitors</div>
                 <div className="text-2xl font-bold">{stats.total}</div>
@@ -201,6 +260,96 @@ export default function App() {
               <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10">
                 <div className="text-xs text-[#B8A996] uppercase">Shift</div>
                 <div className="text-2xl font-bold text-[#CFA268]">{stats.shift >= 0 ? "+" : ""}{stats.shift}%</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10">
+                <div className="text-xs text-[#B8A996] uppercase">Changed Picks</div>
+                <div className="text-2xl font-bold text-[#F2EAE0]">{stats.switchPct}%</div>
+              </div>
+            </div>
+
+            {/* Graphs: Limited vs Unlimited + Wealth Tiers */}
+            <div className="grid lg:grid-cols-2 gap-4">
+              <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
+                <div>
+                  <h2 className="text-xl font-bold">Limited Money vs. Unlimited (∞)</h2>
+                  <p className="text-xs text-[#B8A996]">Human choice % per station (R1 top bar, R2 bottom bar).</p>
+                </div>
+                {stats.byStation.map((row) => (
+                  <div key={row.id} className="space-y-1">
+                    <div className="flex justify-between text-xs font-semibold">
+                      <span>{row.name}</span>
+                      <span className="text-[#CFA268]">R1 {row.r1Pct}% → R2 {row.r2Pct}%</span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-full bg-[#D97A5A]" style={{ width: `${row.r1Pct}%` }} />
+                    </div>
+                    <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-full bg-[#6FB3C8]" style={{ width: `${row.r2Pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
+                <div>
+                  <h2 className="text-xl font-bold">Poor vs. Middle Class vs. Rich</h2>
+                  <p className="text-xs text-[#B8A996]">Human choice % by starting budget in Round 1 vs. Round 2.</p>
+                </div>
+                {stats.tiers.map((t) => (
+                  <div key={t.key} className="p-3.5 rounded-xl bg-black/35 border border-white/10 space-y-2">
+                    <div className="flex justify-between text-xs font-bold">
+                      <span>{t.label} <span className="text-[#B8A996] font-normal">({t.count} visitors • avg €{t.avgSpent} spent)</span></span>
+                      <span className="text-[#CFA268]">+{t.r2Pct - t.r1Pct}%</span>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[11px] text-[#B8A996]">
+                        <span>R1 Budget</span><span>{t.r1Pct}% Human</span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                        <div className={`h-full ${t.barClass}`} style={{ width: `${t.r1Pct}%` }} />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[11px] text-[#B8A996]">
+                        <span>R2 Unlimited (∞)</span><span>{t.r2Pct}% Human</span>
+                      </div>
+                      <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                        <div className="h-full bg-[#6FB3C8]" style={{ width: `${t.r2Pct}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Drivers & Preferred vs Affordable */}
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-3">
+                <h2 className="text-lg font-bold">What Drove Decisions?</h2>
+                {stats.drivers.map((d) => (
+                  <div key={d.label} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span>{d.label}</span><span>{d.count} ({d.pct}%)</span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-full bg-[#CFA268]" style={{ width: `${d.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-3">
+                <h2 className="text-lg font-bold">Preferred vs. Affordable</h2>
+                {stats.affords.map((a) => (
+                  <div key={a.label} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span>{a.label}</span><span>{a.count} ({a.pct}%)</span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-full bg-[#D97A5A]" style={{ width: `${a.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
