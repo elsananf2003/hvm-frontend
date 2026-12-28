@@ -3,11 +3,41 @@ import React, { useEffect, useMemo, useState } from "react";
 const API_BASE = "https://hvm-backend-jpe1.onrender.com/api";
 
 const STATIONS = [
-  { id: "edu", num: 1, name: "Education", human: { label: "Human Teacher", price: 45 }, ai: { label: "AI Tutor", price: 10 } },
-  { id: "art", num: 2, name: "Art", human: { label: "Human Artwork", price: 35 }, ai: { label: "AI Artwork", price: 5 } },
-  { id: "doc", num: 3, name: "Doctor", human: { label: "Human Doctor", price: 50 }, ai: { label: "AI Doctor", price: 12 } },
-  { id: "mus", num: 4, name: "Music", human: { label: "Human Musician", price: 30 }, ai: { label: "AI Music", price: 4 } },
-  { id: "cmp", num: 5, name: "Companionship", human: { label: "Human Companion", price: 40 }, ai: { label: "AI Robot", price: 8 } },
+  {
+    id: "edu",
+    num: 1,
+    name: "Education",
+    human: { label: "Human Teacher", price: 45, image: "/images/edu-human.jpg" },
+    ai: { label: "AI Tutor", price: 10, image: "/images/edu-ai.jpg" },
+  },
+  {
+    id: "art",
+    num: 2,
+    name: "Art",
+    human: { label: "Human Artwork", price: 35, image: "/images/art-human.jpg" },
+    ai: { label: "AI Artwork", price: 5, image: "/images/art-ai.jpg" },
+  },
+  {
+    id: "doc",
+    num: 3,
+    name: "Doctor",
+    human: { label: "Human Doctor", price: 50, image: "/images/doc-human.jpg" },
+    ai: { label: "AI Doctor", price: 12, image: "/images/doc-ai.jpg" },
+  },
+  {
+    id: "mus",
+    num: 4,
+    name: "Music",
+    human: { label: "Human Musician", price: 30, image: "/images/mus-human.jpg" },
+    ai: { label: "AI Music", price: 4, image: "/images/mus-ai.jpg" },
+  },
+  {
+    id: "cmp",
+    num: 5,
+    name: "Companionship",
+    human: { label: "Human Companion", price: 40, image: "/images/cmp-human.jpg" },
+    ai: { label: "AI Robot", price: 8, image: "/images/cmp-ai.jpg" },
+  },
 ];
 
 export default function App() {
@@ -494,8 +524,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleChoose(currentStation.id, "human", activeRoundNum)}
-                  className={`p-5 rounded-xl text-left border transition ${activeMap[currentStation.id] === "human" ? "border-[#7CE8FF] bg-[#D97A5A]/20" : "border-[#D97A5A]/40 bg-black/30"}`}
+                  className={`p-5 rounded-xl text-left border transition overflow-hidden ${activeMap[currentStation.id] === "human" ? "border-[#7CE8FF] bg-[#D97A5A]/20" : "border-[#D97A5A]/40 bg-black/30"}`}
                 >
+                  <img
+                    src={currentStation.human.image}
+                    alt={currentStation.human.label}
+                    className="w-full h-36 object-cover rounded-lg mb-3 border border-white/10"
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
                   <div className="text-xs text-[#D97A5A] font-bold">HUMAN</div>
                   <div className="text-lg font-bold">{currentStation.human.label}</div>
                   <div className="text-xl font-bold mt-1">{step === "r1" ? `€${currentStation.human.price}` : "∞"}</div>
@@ -504,8 +540,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleChoose(currentStation.id, "ai", activeRoundNum)}
-                  className={`p-5 rounded-xl text-left border transition ${activeMap[currentStation.id] === "ai" ? "border-[#7CE8FF] bg-[#6FB3C8]/20" : "border-[#6FB3C8]/40 bg-black/30"}`}
+                  className={`p-5 rounded-xl text-left border transition overflow-hidden ${activeMap[currentStation.id] === "ai" ? "border-[#7CE8FF] bg-[#6FB3C8]/20" : "border-[#6FB3C8]/40 bg-black/30"}`}
                 >
+                  <img
+                    src={currentStation.ai.image}
+                    alt={currentStation.ai.label}
+                    className="w-full h-36 object-cover rounded-lg mb-3 border border-white/10"
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
                   <div className="text-xs text-[#6FB3C8] font-bold">AI / MACHINE</div>
                   <div className="text-lg font-bold">{currentStation.ai.label}</div>
                   <div className="text-xl font-bold mt-1">{step === "r1" ? `€${currentStation.ai.price}` : "∞"}</div>
