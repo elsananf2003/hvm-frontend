@@ -524,14 +524,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleChoose(currentStation.id, "human", activeRoundNum)}
-                  className={`p-5 rounded-xl text-left border transition overflow-hidden ${activeMap[currentStation.id] === "human" ? "border-[#7CE8FF] bg-[#D97A5A]/20" : "border-[#D97A5A]/40 bg-black/30"}`}
+                  className={`p-4 rounded-xl text-left border transition overflow-hidden ${activeMap[currentStation.id] === "human" ? "border-[#7CE8FF] bg-[#D97A5A]/20" : "border-[#D97A5A]/40 bg-black/30"}`}
                 >
-                  <img
-                    src={currentStation.human.image}
-                    alt={currentStation.human.label}
-                    className="w-full h-36 object-cover rounded-lg mb-3 border border-white/10"
-                    onError={(e) => { e.currentTarget.style.display = "none"; }}
-                  />
+                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden mb-3 bg-black/50 border border-white/10">
+                    <img
+                      src={currentStation.human.image}
+                      alt={currentStation.human.label}
+                      className="w-full h-full object-cover object-top"
+                      onError={(e) => { e.currentTarget.parentElement.style.display = "none"; }}
+                    />
+                  </div>
                   <div className="text-xs text-[#D97A5A] font-bold">HUMAN</div>
                   <div className="text-lg font-bold">{currentStation.human.label}</div>
                   <div className="text-xl font-bold mt-1">{step === "r1" ? `€${currentStation.human.price}` : "∞"}</div>
@@ -540,14 +542,16 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleChoose(currentStation.id, "ai", activeRoundNum)}
-                  className={`p-5 rounded-xl text-left border transition overflow-hidden ${activeMap[currentStation.id] === "ai" ? "border-[#7CE8FF] bg-[#6FB3C8]/20" : "border-[#6FB3C8]/40 bg-black/30"}`}
+                  className={`p-4 rounded-xl text-left border transition overflow-hidden ${activeMap[currentStation.id] === "ai" ? "border-[#7CE8FF] bg-[#6FB3C8]/20" : "border-[#6FB3C8]/40 bg-black/30"}`}
                 >
-                  <img
-                    src={currentStation.ai.image}
-                    alt={currentStation.ai.label}
-                    className="w-full h-36 object-cover rounded-lg mb-3 border border-white/10"
-                    onError={(e) => { e.currentTarget.style.display = "none"; }}
-                  />
+                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden mb-3 bg-black/50 border border-white/10">
+                    <img
+                      src={currentStation.ai.image}
+                      alt={currentStation.ai.label}
+                      className="w-full h-full object-cover object-top"
+                      onError={(e) => { e.currentTarget.parentElement.style.display = "none"; }}
+                    />
+                  </div>
                   <div className="text-xs text-[#6FB3C8] font-bold">AI / MACHINE</div>
                   <div className="text-lg font-bold">{currentStation.ai.label}</div>
                   <div className="text-xl font-bold mt-1">{step === "r1" ? `€${currentStation.ai.price}` : "∞"}</div>
