@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const API_BASE = "https://hvm-backend-jpe1.onrender.com";
+const API_BASE = "https://hvm-backend-jpe1.onrender.com/api";
 
 const STATIONS = [
   { id: "edu", num: 1, name: "Education", human: { label: "Human Teacher", price: 45 }, ai: { label: "AI Tutor", price: 10 } },
