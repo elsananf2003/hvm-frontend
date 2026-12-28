@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const API_BASE = "https://hvm-backend-jpe1.onrender.com/api";
+const API_BASE = "http://localhost:8000/api";
 
 const STATIONS = [
   { id: "edu", num: 1, name: "Education", human: { label: "Human Teacher", price: 45 }, ai: { label: "AI Tutor", price: 10 } },
   { id: "art", num: 2, name: "Art", human: { label: "Human Artwork", price: 35 }, ai: { label: "AI Artwork", price: 5 } },
-  { id: "rug", num: 3, name: "Carpet", human: { label: "Handmade Carpet", price: 50 }, ai: { label: "Machine Carpet", price: 12 } },
+  { id: "doc", num: 3, name: "Doctor", human: { label: "Human Doctor", price: 50 }, ai: { label: "AI Doctor", price: 12 } },
   { id: "mus", num: 4, name: "Music", human: { label: "Human Musician", price: 30 }, ai: { label: "AI Music", price: 4 } },
   { id: "cmp", num: 5, name: "Companionship", human: { label: "Human Companion", price: 40 }, ai: { label: "AI Robot", price: 8 } },
 ];
@@ -13,6 +13,7 @@ const STATIONS = [
 export default function App() {
   const [isWall, setIsWall] = useState(window.location.hash === "#results");
   const [step, setStep] = useState("start"); // start | r1 | reflect | r2 | summary
+  const [stationIndex, setStationIndex] = useState(0); // 0..4 for one category per page
   const [visitor, setVisitor] = useState(null);
   const [nameInput, setNameInput] = useState("");
   const [r1, setR1] = useState({});
@@ -26,6 +27,22 @@ export default function App() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  // Read ?s=1..5&c=human|ai from a scanned QR code and jump to that category page
+  useEffect(() => {
+    if (!visitor) return;
+    const params = new URLSearchParams(window.location.search);
+    const sNum = parseInt(params.get("s") || "", 10);
+    const side = params.get("c");
+    const idx = sNum - 1;
+    const station = STATIONS[idx];
+    if (station && (side === "human" || side === "ai")) {
+      const roundNum = step === "r2" ? 2 : 1;
+      setStationIndex(idx);
+      handleChoose(station.id, side, roundNum);
+      if (step === "start") setStep("r1");
+    }
+  }, [visitor]);
 
   // Poll live results from Django backend when on #results wall
   useEffect(() => {
@@ -60,11 +77,13 @@ export default function App() {
       });
       const data = await res.json();
       setVisitor(data);
+      setStationIndex(0);
       setStep("r1");
     } catch (err) {
       // Fallback for local preview without Django running
       const caps = [60, 100, 300];
       setVisitor({ id: Date.now(), name: nameInput.trim(), budget: caps[Math.floor(Math.random() * caps.length)] });
+      setStationIndex(0);
       setStep("r1");
     }
   }
@@ -83,7 +102,8 @@ export default function App() {
       }
     }
     setMsg("");
-    setMap({ ...map, [stationId]: side });
+    const nextMap = { ...map, [stationId]: side };
+    setMap(nextMap);
 
     try {
       await fetch(`${API_BASE}/visitors/${visitor.id}/choice/`, {
@@ -91,12 +111,14 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ station_id: stationId, side, round_num: roundNum }),
       });
-    } catch (e) {}
+    } catch (e) {
+      // Keep local state if offline
+    }
   }
 
   async function submitReflection() {
-    if (!reflection.driver || !reflection.afford) {
-      setMsg("Please answer questions 2 and 3.");
+    if (!reflection.why.trim() || !reflection.driver || !reflection.afford) {
+      setMsg("Please answer all 3 reflection questions before starting Round 2.");
       return;
     }
     setMsg("");
@@ -106,9 +128,29 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(reflection),
       });
-    } catch (e) {}
+    } catch (e) {
+      // Keep local state if offline
+    }
     setR2({ ...r1 });
+    setStationIndex(0);
     setStep("r2");
+  }
+
+  const currentStation = STATIONS[stationIndex] || STATIONS[0];
+  const activeMap = step === "r1" ? r1 : r2;
+  const activeRoundNum = step === "r1" ? 1 : 2;
+
+  function handleNextCategory() {
+    if (!activeMap[currentStation.id]) {
+      setMsg(`Please choose ${currentStation.human.label} or ${currentStation.ai.label} before clicking Next.`);
+      return;
+    }
+    setMsg("");
+    if (stationIndex < STATIONS.length - 1) {
+      setStationIndex((i) => i + 1);
+    } else {
+      setStep(step === "r1" ? "reflect" : "summary");
+    }
   }
 
   const stats = useMemo(() => {
@@ -191,48 +233,72 @@ export default function App() {
           </form>
         ) : (step === "r1" || step === "r2") ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10 flex justify-between items-center">
+            <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10 flex flex-wrap justify-between items-center gap-3">
               <div>
-                <div className="text-xs text-[#B8A996]">{visitor.name}</div>
+                <div className="text-xs text-[#B8A996]">{visitor.name} • Category {stationIndex + 1} of {STATIONS.length}</div>
                 <div className="font-bold">{step === "r1" ? "Round 1: Budget Round" : "Round 2: Unlimited Money (∞)"}</div>
               </div>
               <div className="text-2xl font-bold text-[#CFA268]">
                 {step === "r1" ? `€${Math.max(0, visitor.budget - spent(r1))}` : "∞"}
               </div>
             </div>
+
             {msg && <div className="p-3 rounded-xl bg-[#D97A5A]/20 border border-[#D97A5A] text-sm">{msg}</div>}
-            {STATIONS.map((s) => {
-              const map = step === "r1" ? r1 : r2;
-              return (
-                <div key={s.id} className="p-5 rounded-2xl bg-[#1A1410] border border-white/10">
-                  <div className="text-xs font-bold text-[#CFA268] uppercase mb-3">Station {s.num} • {s.name}</div>
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    <button
-                      onClick={() => handleChoose(s.id, "human", step === "r1" ? 1 : 2)}
-                      className={`p-4 rounded-xl text-left border ${map[s.id] === "human" ? "border-[#7CE8FF] bg-[#D97A5A]/20" : "border-[#D97A5A]/40 bg-black/30"}`}
-                    >
-                      <div className="text-xs text-[#D97A5A] font-bold">HUMAN</div>
-                      <div className="font-bold">{s.human.label}</div>
-                      <div className="text-lg font-bold">{step === "r1" ? `€${s.human.price}` : "∞"}</div>
-                    </button>
-                    <button
-                      onClick={() => handleChoose(s.id, "ai", step === "r1" ? 1 : 2)}
-                      className={`p-4 rounded-xl text-left border ${map[s.id] === "ai" ? "border-[#7CE8FF] bg-[#6FB3C8]/20" : "border-[#6FB3C8]/40 bg-black/30"}`}
-                    >
-                      <div className="text-xs text-[#6FB3C8] font-bold">AI / MACHINE</div>
-                      <div className="font-bold">{s.ai.label}</div>
-                      <div className="text-lg font-bold">{step === "r1" ? `€${s.ai.price}` : "∞"}</div>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-            <button
-              onClick={() => setStep(step === "r1" ? "reflect" : "summary")}
-              className="w-full py-3 rounded-full bg-[#CFA268] text-[#14100C] font-bold"
-            >
-              {step === "r1" ? "Continue to Reflection →" : "Finish & Compare →"}
-            </button>
+
+            <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#CFA268] uppercase">
+                  Station {currentStation.num} • {currentStation.name}
+                </span>
+                <span className="text-xs text-[#B8A996]">
+                  {activeMap[currentStation.id] ? `Selected: ${activeMap[currentStation.id] === "human" ? currentStation.human.label : currentStation.ai.label}` : "Choose one option"}
+                </span>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleChoose(currentStation.id, "human", activeRoundNum)}
+                  className={`p-5 rounded-xl text-left border transition ${activeMap[currentStation.id] === "human" ? "border-[#7CE8FF] bg-[#D97A5A]/20" : "border-[#D97A5A]/40 bg-black/30"}`}
+                >
+                  <div className="text-xs text-[#D97A5A] font-bold">HUMAN</div>
+                  <div className="text-lg font-bold">{currentStation.human.label}</div>
+                  <div className="text-xl font-bold mt-1">{step === "r1" ? `€${currentStation.human.price}` : "∞"}</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleChoose(currentStation.id, "ai", activeRoundNum)}
+                  className={`p-5 rounded-xl text-left border transition ${activeMap[currentStation.id] === "ai" ? "border-[#7CE8FF] bg-[#6FB3C8]/20" : "border-[#6FB3C8]/40 bg-black/30"}`}
+                >
+                  <div className="text-xs text-[#6FB3C8] font-bold">AI / MACHINE</div>
+                  <div className="text-lg font-bold">{currentStation.ai.label}</div>
+                  <div className="text-xl font-bold mt-1">{step === "r1" ? `€${currentStation.ai.price}` : "∞"}</div>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                type="button"
+                disabled={stationIndex === 0}
+                onClick={() => { setMsg(""); setStationIndex((i) => Math.max(0, i - 1)); }}
+                className="px-5 py-3 rounded-full border border-white/20 font-bold disabled:opacity-40"
+              >
+                ← Back
+              </button>
+              <button
+                type="button"
+                onClick={handleNextCategory}
+                className="flex-1 py-3 rounded-full bg-[#CFA268] text-[#14100C] font-bold"
+              >
+                {stationIndex < STATIONS.length - 1
+                  ? `Next: ${STATIONS[stationIndex + 1].name} →`
+                  : step === "r1"
+                    ? "Continue to Reflection →"
+                    : "Finish & Compare →"}
+              </button>
+            </div>
           </div>
         ) : step === "reflect" ? (
           <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
