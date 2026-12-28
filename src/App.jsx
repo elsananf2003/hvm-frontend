@@ -233,8 +233,25 @@ export default function App() {
     ).length;
     const switchPct = total ? Math.round((switchers / total) * 100) : 0;
 
-    return { total, r1Pct, r2Pct, shift: r2Pct - r1Pct, switchPct, byStation, tiers, drivers, affords };
+    // Regret / Switch Heatmap: stations sorted by biggest jump from AI (R1) to Human (R2)
+    const switchHeatmap = byStation
+      .map((s) => ({ ...s, jump: s.r2Pct - s.r1Pct }))
+      .sort((a, b) => b.jump - a.jump);
+
+    return { total, r1Pct, r2Pct, shift: r2Pct - r1Pct, switchPct, switchHeatmap, byStation, tiers, drivers, affords };
   }, [allVisitors]);
+
+  const [tierFilter, setTierFilter] = useState("all");
+  const [driverFilter, setDriverFilter] = useState("all");
+
+  const filteredReflections = useMemo(() => {
+    return allVisitors.filter((v) => {
+      if (!v.why) return false;
+      if (tierFilter !== "all" && Number(v.budget) !== Number(tierFilter)) return false;
+      if (driverFilter !== "all" && v.driver !== driverFilter) return false;
+      return true;
+    });
+  }, [allVisitors, tierFilter, driverFilter]);
 
   return (
     <div className="min-h-screen bg-[#0E0B09] text-[#F2EAE0] p-4 sm:p-8 font-sans">
@@ -311,6 +328,11 @@ export default function App() {
                       <span>{t.label} <span className="text-[#B8A996] font-normal">({t.count} visitors • avg €{t.avgSpent} spent)</span></span>
                       <span className="text-[#CFA268]">+{t.r2Pct - t.r1Pct}%</span>
                     </div>
+                    <p className="text-[11px] text-[#B8A996]">
+                      {t.r2Pct - t.r1Pct > 15
+                        ? "Tight budget heavily suppressed human choices until ∞ unlocked."
+                        : "Choices stayed relatively steady even when money became unlimited."}
+                    </p>
                     <div className="space-y-1">
                       <div className="flex justify-between text-[11px] text-[#B8A996]">
                         <span>R1 Budget</span><span>{t.r1Pct}% Human</span>
@@ -329,6 +351,32 @@ export default function App() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            {/* Regret / Switch Heatmap */}
+            <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-3">
+              <div>
+                <h2 className="text-xl font-bold">Regret / Switch Heatmap</h2>
+                <p className="text-xs text-[#B8A996]">Which stations saw the biggest jump from AI in Round 1 to Human in Round 2.</p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                {stats.switchHeatmap.map((item) => {
+                  const intensity = Math.min(1, Math.max(0.15, item.jump / 60));
+                  return (
+                    <div
+                      key={item.id}
+                      className="p-3.5 rounded-xl border border-[#CFA268]/30"
+                      style={{ backgroundColor: `rgba(217, 122, 90, ${intensity * 0.35})` }}
+                    >
+                      <div className="text-xs font-bold text-[#F2EAE0]">{item.name}</div>
+                      <div className="text-2xl font-bold text-[#CFA268] mt-1">
+                        {item.jump >= 0 ? `+${item.jump}%` : `${item.jump}%`}
+                      </div>
+                      <div className="text-[11px] text-[#B8A996]">R1 {item.r1Pct}% → R2 {item.r2Pct}%</div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -364,14 +412,42 @@ export default function App() {
             </div>
 
             <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10">
-              <h2 className="text-xl font-bold mb-4">Public Reflection Board</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 className="text-xl font-bold">Public Reflection Board</h2>
+                <div className="flex flex-wrap gap-2">
+                  <select
+                    value={tierFilter}
+                    onChange={(e) => setTierFilter(e.target.value)}
+                    className="px-3 py-1.5 rounded-full text-xs bg-black/50 border border-white/15 text-[#F2EAE0]"
+                  >
+                    <option value="all">All Budgets</option>
+                    <option value="60">Poor (€60)</option>
+                    <option value="100">Middle Class (€100)</option>
+                    <option value="300">Rich (€300)</option>
+                  </select>
+                  <select
+                    value={driverFilter}
+                    onChange={(e) => setDriverFilter(e.target.value)}
+                    className="px-3 py-1.5 rounded-full text-xs bg-black/50 border border-white/15 text-[#F2EAE0]"
+                  >
+                    <option value="all">All Drivers</option>
+                    <option value="Price">Price</option>
+                    <option value="Quality">Quality</option>
+                    <option value="Authenticity">Authenticity</option>
+                    <option value="Emotional Value">Emotional Value</option>
+                  </select>
+                </div>
+              </div>
               <div className="grid sm:grid-cols-2 gap-3">
-                {allVisitors.filter((v) => v.why).map((v) => (
+                {filteredReflections.map((v) => (
                   <div key={v.id} className="p-4 rounded-xl bg-black/40 border border-[#CFA268]/30">
                     <p className="text-sm mb-2">“{v.why}”</p>
                     <div className="text-xs text-[#B8A996]">€{v.budget} • {v.driver} • {v.afford}</div>
                   </div>
                 ))}
+                {filteredReflections.length === 0 && (
+                  <div className="text-xs text-[#B8A996]">No reflections match those filters yet.</div>
+                )}
               </div>
             </div>
           </div>
