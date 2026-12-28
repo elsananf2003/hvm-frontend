@@ -140,6 +140,16 @@ export default function App() {
   const activeMap = step === "r1" ? r1 : r2;
   const activeRoundNum = step === "r1" ? 1 : 2;
 
+  const guiltReceipt = useMemo(() => {
+    const potentialHumanTotal = STATIONS.reduce((sum, s) => sum + s.human.price, 0);
+    const actualR1Spent = spent(r1);
+    const savedByAi = Math.max(0, potentialHumanTotal - actualR1Spent);
+    const gaveUpHumans = STATIONS
+      .filter((s) => r1[s.id] === "ai")
+      .map((s) => s.human.label);
+    return { savedByAi, gaveUpHumans };
+  }, [r1]);
+
   function handleNextCategory() {
     if (!activeMap[currentStation.id]) {
       setMsg(`Please choose ${currentStation.human.label} or ${currentStation.ai.label} before clicking Next.`);
@@ -489,6 +499,19 @@ export default function App() {
         ) : (
           <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
             <h2 className="text-2xl font-bold">Your Comparison</h2>
+
+            <div className="p-4 rounded-xl bg-black/45 border border-[#D97A5A]/40 space-y-1">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#D97A5A]">
+                Money-Guilt Receipt
+              </div>
+              <p className="text-sm text-[#F2EAE0]">
+                You saved <strong>€{guiltReceipt.savedByAi}</strong> in Round 1 by picking AI
+                {guiltReceipt.gaveUpHumans.length > 0
+                  ? ` — giving up ${guiltReceipt.gaveUpHumans.join(", ")}.`
+                  : " — you kept every human option!"}
+              </p>
+            </div>
+
             {STATIONS.map((s) => (
               <div key={s.id} className="flex justify-between py-2 border-b border-white/10 text-sm">
                 <span className="font-bold">{s.name}</span>
