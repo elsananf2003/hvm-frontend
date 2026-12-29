@@ -544,7 +544,7 @@ export default function App() {
               />
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-[#1CCCC5] text-[#14100C] font-medium uppercase"
+                className="w-full py-3 rounded-full bg-[#1CCCC5] text-[#14100C] font-bold uppercase"
               >
                 Get My Budget & Start 
               </button>
