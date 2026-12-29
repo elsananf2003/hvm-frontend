@@ -556,7 +556,7 @@ export default function App() {
               <div>
                 <div className="text-xs text-[#B8A996]">{visitor.name} • Category {stationIndex + 1} of {STATIONS.length}</div>
                 <div
-                  className="text-xl font-bold tracking-widest uppercase text-center"
+                  className="text-xl font-bold tracking-widest uppercase"
                   style={{ fontFamily: '"Orbitron", sans-serif' }}
                 >
                   {step === "r1" ? "Round 1: Budget Round" : "Round 2: Unlimited Money (∞)"}
@@ -689,7 +689,7 @@ export default function App() {
             </div>
             {msg && <div className="text-sm text-[#D97A5A]">{msg}</div>}
             <button onClick={submitReflection} className="w-full py-3 rounded-full bg-[#1CCCC5] text-[#14100C] font-bold uppercase">
-              Next: Unlimited Money Round (∞) →
+              Unlimited Money Round →
             </button>
           </div>
         ) : (
