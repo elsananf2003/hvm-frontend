@@ -288,15 +288,15 @@ export default function App() {
       {/* Looping Background Video + Dark Overlay */}
       <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none bg-[#0E0B09]">
         <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          poster="/images/background.jpg"
-          className="w-full h-full object-cover"
-        >
-          <source src="/videos/background.mp4" type="video/mp4" />
-        </video>
+  autoPlay
+  loop
+  muted
+  playsInline
+  poster="/images/background.jpg"
+  className="w-full h-full object-cover"
+>
+  <source src="/videos/background.mp4" type="video/mp4" />
+</video>
         <div className="absolute inset-0 bg-[#0E0B09]/70" />
       </div>
 
