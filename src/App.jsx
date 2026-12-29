@@ -284,41 +284,60 @@ export default function App() {
   }, [allVisitors, tierFilter, driverFilter]);
 
   return (
-    <div className="min-h-screen bg-[#0E0B09] text-[#F2EAE0] p-4 sm:p-8 font-sans">
-      <div className="max-w-5xl mx-auto">
+    <div className="relative min-h-screen text-[#F2EAE0] p-4 sm:p-8 font-sans overflow-x-hidden">
+      {/* Looping Background Video + Dark Overlay */}
+      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none bg-[#0E0B09]">
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster="/images/background.jpg"
+          className="w-full h-full object-cover"
+        >
+          <source src="/videos/background.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-[#0E0B09]/70" />
+      </div>
+
+      <div className="relative max-w-5xl mx-auto">
         <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-white/15">
-          <h1 className="text-xl font-bold tracking-wide">THE HUMAN VS. MACHINE MARKETPLACE</h1>
+          <h1
+  className="text-xl font-bold tracking-widest uppercase"
+  style={{ fontFamily: '"Orbitron", sans-serif' }}
+>
+  THE HUMAN VS. MACHINE MARKETPLACE
+</h1>
           <div className="flex gap-2">
             <button
               onClick={() => { window.location.hash = isWall ? "" : "#results"; }}
-              className="px-4 py-2 rounded-full text-xs font-semibold border border-white/20 hover:border-[#CFA268]"
+              className="px-4 py-2 rounded-full text-xs font-semibold border border-white/20 hover:border-[#1CCCC5] uppercase"
             >
-              {isWall ? "← Back to Visitor Flow" : "Live Results Wall (#results)"}
+              {isWall ? "Back to Visitor Flow" : "Live Results Wall"}
             </button>
           </div>
         </header>
-
         {isWall ? (
           <div className="space-y-6">
             {/* Top KPIs */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10">
+              <div className="p-4 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15">
                 <div className="text-xs text-[#B8A996] uppercase">Visitors</div>
                 <div className="text-2xl font-bold">{stats.total}</div>
               </div>
-              <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10">
+              <div className="p-4 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15">
                 <div className="text-xs text-[#B8A996] uppercase">R1 Human</div>
                 <div className="text-2xl font-bold text-[#D97A5A]">{stats.r1Pct}%</div>
               </div>
-              <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10">
+              <div className="p-4 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15">
                 <div className="text-xs text-[#B8A996] uppercase">R2 Human (∞)</div>
                 <div className="text-2xl font-bold text-[#6FB3C8]">{stats.r2Pct}%</div>
               </div>
-              <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10">
+              <div className="p-4 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15">
                 <div className="text-xs text-[#B8A996] uppercase">Shift</div>
-                <div className="text-2xl font-bold text-[#CFA268]">{stats.shift >= 0 ? "+" : ""}{stats.shift}%</div>
+                <div className="text-2xl font-bold text-[#1CCCC5]">{stats.shift >= 0 ? "+" : ""}{stats.shift}%</div>
               </div>
-              <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10">
+              <div className="p-4 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15">
                 <div className="text-xs text-[#B8A996] uppercase">Changed Picks</div>
                 <div className="text-2xl font-bold text-[#F2EAE0]">{stats.switchPct}%</div>
               </div>
@@ -326,16 +345,17 @@ export default function App() {
 
             {/* Graphs: Limited vs Unlimited + Wealth Tiers */}
             <div className="grid lg:grid-cols-2 gap-4">
-              <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
+              <div className="p-6 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-[#AEAEAE]/15 space-y-4">
                 <div>
-                  <h2 className="text-xl font-bold">Limited Money vs. Unlimited (∞)</h2>
-                  <p className="text-xs text-[#B8A996]">Human choice % per station (R1 top bar, R2 bottom bar).</p>
+                  <h2 className="text-xl font-bold tracking-widest uppercase"
+                  style={{ fontFamily: '"Orbitron", sans-serif' }}>Limited Money vs. Unlimited (∞)</h2>
+                  <p className="text-xs text-[#AEAEAE] uppercase">Human choice % per station (R1 top bar, R2 bottom bar).</p>
                 </div>
                 {stats.byStation.map((row) => (
                   <div key={row.id} className="space-y-1">
                     <div className="flex justify-between text-xs font-semibold">
                       <span>{row.name}</span>
-                      <span className="text-[#CFA268]">R1 {row.r1Pct}% → R2 {row.r2Pct}%</span>
+                      <span className="text-[#1CCCC5]">R1 {row.r1Pct}% → R2 {row.r2Pct}%</span>
                     </div>
                     <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
                       <div className="h-full bg-[#D97A5A]" style={{ width: `${row.r1Pct}%` }} />
@@ -347,18 +367,19 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
+              <div className="p-6 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-[#AEAEAE]/15 space-y-4">
                 <div>
-                  <h2 className="text-xl font-bold">Poor vs. Middle Class vs. Rich</h2>
-                  <p className="text-xs text-[#B8A996]">Human choice % by starting budget in Round 1 vs. Round 2.</p>
+                  <h2 className="text-xl font-bold tracking-widest uppercase"
+                  style={{ fontFamily: '"Orbitron", sans-serif' }}>lower Class vs. Middle Class vs. higher Class</h2>
+                  <p className="text-xs text-[#AEAEAE] uppercase">Human choice % by starting budget in Round 1 vs. Round 2.</p>
                 </div>
                 {stats.tiers.map((t) => (
-                  <div key={t.key} className="p-3.5 rounded-xl bg-black/35 border border-white/10 space-y-2">
+                  <div key={t.key} className="p-3.5 rounded-xl bg-black/30 backdrop-blur-sm border border-white/15 space-y-2">
                     <div className="flex justify-between text-xs font-bold">
-                      <span>{t.label} <span className="text-[#B8A996] font-normal">({t.count} visitors • avg €{t.avgSpent} spent)</span></span>
-                      <span className="text-[#CFA268]">+{t.r2Pct - t.r1Pct}%</span>
+                      <span>{t.label} <span className="text-[#B8A996] font-normal ">({t.count} visitors • avg €{t.avgSpent} spent)</span></span>
+                      <span className="text-[#1CCCC5]">+{t.r2Pct - t.r1Pct}%</span>
                     </div>
-                    <p className="text-[11px] text-[#B8A996]">
+                    <p className="text-[11px] text-[#B8A996] uppercase">
                       {t.r2Pct - t.r1Pct > 15
                         ? "Tight budget heavily suppressed human choices until ∞ unlocked."
                         : "Choices stayed relatively steady even when money became unlimited."}
@@ -385,22 +406,22 @@ export default function App() {
             </div>
 
             {/* Regret / Switch Heatmap */}
-            <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-3">
+            <div className="p-6 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15 space-y-3">
               <div>
-                <h2 className="text-xl font-bold">Regret / Switch Heatmap</h2>
-                <p className="text-xs text-[#B8A996]">Which stations saw the biggest jump from AI in Round 1 to Human in Round 2.</p>
+                <h2 className="text-xl font-bold tracking-widest uppercase"
+                  style={{ fontFamily: '"Orbitron", sans-serif' }}>Regret / Switch Heatmap</h2>
+                <p className="text-xs text-[#B8A996] uppercase">Which stations saw the biggest jump from AI in Round 1 to Human in Round 2.</p>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 uppercase">
                 {stats.switchHeatmap.map((item) => {
                   const intensity = Math.min(1, Math.max(0.15, item.jump / 60));
                   return (
                     <div
-                      key={item.id}
-                      className="p-3.5 rounded-xl border border-[#CFA268]/30"
-                      style={{ backgroundColor: `rgba(217, 122, 90, ${intensity * 0.35})` }}
-                    >
+  key={item.id}
+  className="p-3.5 rounded-xl border border-[#1CCCC5]/30 backdrop-blur-sm bg-black/60"
+>
                       <div className="text-xs font-bold text-[#F2EAE0]">{item.name}</div>
-                      <div className="text-2xl font-bold text-[#CFA268] mt-1">
+                      <div className="text-2xl font-bold text-[#1CCCC5] mt-1">
                         {item.jump >= 0 ? `+${item.jump}%` : `${item.jump}%`}
                       </div>
                       <div className="text-[11px] text-[#B8A996]">R1 {item.r1Pct}% → R2 {item.r2Pct}%</div>
@@ -412,11 +433,12 @@ export default function App() {
 
             {/* Drivers & Preferred vs Affordable */}
             <div className="grid sm:grid-cols-2 gap-4">
-              <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-3">
-                <h2 className="text-lg font-bold">What Drove Decisions?</h2>
+              <div className="p-6 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15 space-y-3">
+                <h2 className="text-xl font-bold tracking-widest uppercase"
+                  style={{ fontFamily: '"Orbitron", sans-serif' }}>What Drove Decisions?</h2>
                 {stats.drivers.map((d) => (
                   <div key={d.label} className="space-y-1">
-                    <div className="flex justify-between text-xs">
+                    <div className="flex justify-between text-xs uppercase">
                       <span>{d.label}</span><span>{d.count} ({d.pct}%)</span>
                     </div>
                     <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
@@ -426,11 +448,12 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-3">
-                <h2 className="text-lg font-bold">Preferred vs. Affordable</h2>
+              <div className="p-6 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15 space-y-3">
+                <h2 className="text-xl font-bold tracking-widest uppercase"
+                  style={{ fontFamily: '"Orbitron", sans-serif' }}>Preferred vs. Affordable</h2>
                 {stats.affords.map((a) => (
                   <div key={a.label} className="space-y-1">
-                    <div className="flex justify-between text-xs">
+                    <div className="flex justify-between text-xs uppercase">
                       <span>{a.label}</span><span>{a.count} ({a.pct}%)</span>
                     </div>
                     <div className="h-2.5 rounded-full bg-white/10 overflow-hidden">
@@ -441,24 +464,29 @@ export default function App() {
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10">
+            <div className="p-6 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-black/15">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <h2 className="text-xl font-bold">Public Reflection Board</h2>
+                <h2
+                  className="text-xl font-bold tracking-widest uppercase text-center"
+                  style={{ fontFamily: '"Orbitron", sans-serif' }}
+                >
+                  Public Reflection Board
+                </h2>
                 <div className="flex flex-wrap gap-2">
                   <select
                     value={tierFilter}
                     onChange={(e) => setTierFilter(e.target.value)}
-                    className="px-3 py-1.5 rounded-full text-xs bg-black/50 border border-white/15 text-[#F2EAE0]"
+                    className="px-3 py-1.5 rounded-full text-xs bg-black/35 backdrop-blur-sm border border-white/15 text-[#F2EAE0]"
                   >
                     <option value="all">All Budgets</option>
-                    <option value="60">Poor (€60)</option>
+                    <option value="60">Lower Class (€60)</option>
                     <option value="100">Middle Class (€100)</option>
-                    <option value="300">Rich (€300)</option>
+                    <option value="300">Higher Class (€300)</option>
                   </select>
                   <select
                     value={driverFilter}
                     onChange={(e) => setDriverFilter(e.target.value)}
-                    className="px-3 py-1.5 rounded-full text-xs bg-black/50 border border-white/15 text-[#F2EAE0]"
+                    className="px-3 py-1.5 rounded-full text-xs bg-black/35 backdrop-blur-sm border border-white/15 text-[#F2EAE0]"
                   >
                     <option value="all">All Drivers</option>
                     <option value="Price">Price</option>
@@ -470,53 +498,90 @@ export default function App() {
               </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 {filteredReflections.map((v) => (
-                  <div key={v.id} className="p-4 rounded-xl bg-black/40 border border-[#CFA268]/30">
+                  <div key={v.id} className="p-4 rounded-xl bg-black/30 backdrop-blur-sm border border-[#CFA268]/30">
                     <p className="text-sm mb-2">“{v.why}”</p>
                     <div className="text-xs text-[#B8A996]">€{v.budget} • {v.driver} • {v.afford}</div>
                   </div>
                 ))}
                 {filteredReflections.length === 0 && (
-                  <div className="text-xs text-[#B8A996]">No reflections match those filters yet.</div>
+                  <div className="text-xs text-[#AEAEAE] uppercase">No reflections match those filters yet.</div>
                 )}
               </div>
             </div>
           </div>
+        
         ) : step === "start" ? (
-          <form onSubmit={startSession} className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
-            <h2 className="text-3xl font-bold">Welcome to the Marketplace</h2>
-            <p className="text-[#B8A996]">Enter your name to receive a random budget (€60, €100, or €300).</p>
-            <input
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
-              required
-              placeholder="Your name..."
-              className="w-full p-3 rounded-xl bg-black/50 border border-white/15"
-            />
-            <button type="submit" className="w-full py-3 rounded-full bg-[#CFA268] text-[#14100C] font-bold">
-              Get My Budget & Start →
-            </button>
-          </form>
+          <div className="min-h-[70vh] flex items-center justify-center py-8">
+            <style>{`
+              @keyframes marketplaceDropIn {
+                0% {
+                  opacity: 0;
+                  transform: translateY(-36px) scale(0.97);
+                }
+                100% {
+                  opacity: 1;
+                  transform: translateY(0) scale(1);
+                }
+              }
+            `}</style>
+            <form
+              onSubmit={startSession}
+              style={{ animation: "marketplaceDropIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both" }}
+              className="w-full max-w-xl p-8 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-black/15 space-y-5"
+            >
+              <h2 className="text-xl font-bold tracking-widest uppercase text-center"
+  style={{ fontFamily: '"Orbitron", sans-serif' }}
+>Welcome to the Marketplace</h2>
+              <p className="text-[#AEAEAE] text-center uppercase">
+                Enter your name to receive a random budget (€60, €100, or €300).
+              </p>
+              <input
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                required
+                placeholder="Your name..."
+                className="w-full p-3 rounded-xl bg-black/35 backdrop-blur-sm border border-white/15 text-center"
+              />
+              <button
+                type="submit"
+                className="w-full py-3 rounded-full bg-[#1CCCC5] text-[#14100C] font-medium uppercase"
+              >
+                Get My Budget & Start 
+              </button>
+            </form>
+          </div>
         ) : (step === "r1" || step === "r2") ? (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[#1A1410] border border-white/10 flex flex-wrap justify-between items-center gap-3">
+            <div className="p-4 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15 flex flex-wrap justify-between items-center gap-3">
               <div>
                 <div className="text-xs text-[#B8A996]">{visitor.name} • Category {stationIndex + 1} of {STATIONS.length}</div>
-                <div className="font-bold">{step === "r1" ? "Round 1: Budget Round" : "Round 2: Unlimited Money (∞)"}</div>
+                <div
+                  className="text-xl font-bold tracking-widest uppercase text-center"
+                  style={{ fontFamily: '"Orbitron", sans-serif' }}
+                >
+                  {step === "r1" ? "Round 1: Budget Round" : "Round 2: Unlimited Money (∞)"}
+                </div>
               </div>
-              <div className="text-2xl font-bold text-[#CFA268]">
+              <div className="text-2xl font-bold text-[#1CCCC5]">
                 {step === "r1" ? `€${Math.max(0, visitor.budget - spent(r1))}` : "∞"}
               </div>
             </div>
 
-            {msg && <div className="p-3 rounded-xl bg-[#D97A5A]/20 border border-[#D97A5A] text-sm">{msg}</div>}
+            {msg && (
+              <div className="p-3 rounded-xl bg-[#D97A5A]/20 backdrop-blur-md border border-[#D97A5A] text-sm">
+                {msg}
+              </div>
+            )}
 
-            <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
+            <div className="p-6 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-white/15 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#CFA268] uppercase">
+                <span className="text-xs font-bold text-[#1CCCC5] uppercase">
                   Station {currentStation.num} • {currentStation.name}
                 </span>
                 <span className="text-xs text-[#B8A996]">
-                  {activeMap[currentStation.id] ? `Selected: ${activeMap[currentStation.id] === "human" ? currentStation.human.label : currentStation.ai.label}` : "Choose one option"}
+                  {activeMap[currentStation.id]
+                    ? `Selected: ${activeMap[currentStation.id] === "human" ? currentStation.human.label : currentStation.ai.label}`
+                    : "Choose one option"}
                 </span>
               </div>
 
@@ -524,9 +589,13 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleChoose(currentStation.id, "human", activeRoundNum)}
-                  className={`p-4 rounded-xl text-left border transition overflow-hidden ${activeMap[currentStation.id] === "human" ? "border-[#7CE8FF] bg-[#D97A5A]/20" : "border-[#D97A5A]/40 bg-black/30"}`}
+                  className={`p-4 rounded-xl text-left border backdrop-blur-sm transition overflow-hidden ${
+                    activeMap[currentStation.id] === "human"
+                      ? "border-[#7CE8FF] bg-[#D97A5A]/25"
+                      : "border-[#D97A5A]/40 bg-black/25"
+                  }`}
                 >
-                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden mb-3 bg-black/50 border border-white/10">
+                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden mb-3 bg-black/35 border border-white/10">
                     <img
                       src={currentStation.human.image}
                       alt={currentStation.human.label}
@@ -542,9 +611,13 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => handleChoose(currentStation.id, "ai", activeRoundNum)}
-                  className={`p-4 rounded-xl text-left border transition overflow-hidden ${activeMap[currentStation.id] === "ai" ? "border-[#7CE8FF] bg-[#6FB3C8]/20" : "border-[#6FB3C8]/40 bg-black/30"}`}
+                  className={`p-4 rounded-xl text-left border backdrop-blur-sm transition overflow-hidden ${
+                    activeMap[currentStation.id] === "ai"
+                      ? "border-[#7CE8FF] bg-[#6FB3C8]/25"
+                      : "border-[#6FB3C8]/40 bg-black/25"
+                  }`}
                 >
-                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden mb-3 bg-black/50 border border-white/10">
+                  <div className="w-full aspect-[4/3] rounded-lg overflow-hidden mb-3 bg-black/35 border border-white/10">
                     <img
                       src={currentStation.ai.image}
                       alt={currentStation.ai.label}
@@ -564,14 +637,14 @@ export default function App() {
                 type="button"
                 disabled={stationIndex === 0}
                 onClick={() => { setMsg(""); setStationIndex((i) => Math.max(0, i - 1)); }}
-                className="px-5 py-3 rounded-full border border-white/20 font-bold disabled:opacity-40"
+                className="px-5 py-3 rounded-full bg-black/30 backdrop-blur-sm border border-white/20 font-bold disabled:opacity-40"
               >
                 ← Back
               </button>
               <button
                 type="button"
                 onClick={handleNextCategory}
-                className="flex-1 py-3 rounded-full bg-[#CFA268] text-[#14100C] font-bold"
+                className="flex-1 py-3 rounded-full bg-[#1CCCC5] text-[#14100C] font-bold"
               >
                 {stationIndex < STATIONS.length - 1
                   ? `Next: ${STATIONS[stationIndex + 1].name} →`
@@ -582,21 +655,22 @@ export default function App() {
             </div>
           </div>
         ) : step === "reflect" ? (
-          <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
-            <h2 className="text-2xl font-bold">Quick Reflection</h2>
+          <div className="p-10 rounded-2xl bg-[#1A1410]/35 backdrop-blur-md border border-black/15 space-y-6">
+            <h2 className="text-xl font-bold tracking-widest uppercase"
+  style={{ fontFamily: '"Orbitron", sans-serif' }}>Quick Reflection</h2>
             <textarea
               rows={3}
               value={reflection.why}
               onChange={(e) => setReflection({ ...reflection, why: e.target.value })}
               placeholder="1. Why did you pick those options?"
-              className="w-full p-3 rounded-xl bg-black/50 border border-white/15"
+              className="w-full p-3 rounded-xl bg-black/35 backdrop-blur-sm border border-white/15"
             />
             <div className="flex flex-wrap gap-2">
               {["Price", "Quality", "Authenticity", "Emotional Value"].map((d) => (
                 <button
                   key={d}
                   onClick={() => setReflection({ ...reflection, driver: d })}
-                  className={`px-4 py-2 rounded-full text-xs font-bold border ${reflection.driver === d ? "bg-[#CFA268] text-black border-[#CFA268]" : "border-white/20"}`}
+                  className={`px-4 py-2 rounded-full text-xs font-bold border backdrop-blur-sm ${reflection.driver === d ? "bg-[#1CCCC5] text-black border-[#1CCCC5]" : "bg-black/25 border-white/20"}`}
                 >
                   {d}
                 </button>
@@ -607,22 +681,27 @@ export default function App() {
                 <button
                   key={a}
                   onClick={() => setReflection({ ...reflection, afford: a })}
-                  className={`px-4 py-2 rounded-full text-xs font-bold border ${reflection.afford === a ? "bg-[#CFA268] text-black border-[#CFA268]" : "border-white/20"}`}
+                  className={`px-4 py-2 rounded-full text-xs font-bold border backdrop-blur-sm ${reflection.afford === a ? "bg-[#1CCCC5] text-black border-[#1CCCC5]" : "bg-black/25 border-white/20"}`}
                 >
                   {a}
                 </button>
               ))}
             </div>
             {msg && <div className="text-sm text-[#D97A5A]">{msg}</div>}
-            <button onClick={submitReflection} className="w-full py-3 rounded-full bg-[#CFA268] text-[#14100C] font-bold">
+            <button onClick={submitReflection} className="w-full py-3 rounded-full bg-[#1CCCC5] text-[#14100C] font-bold uppercase">
               Next: Unlimited Money Round (∞) →
             </button>
           </div>
         ) : (
-          <div className="p-6 rounded-2xl bg-[#1A1410] border border-white/10 space-y-4">
-            <h2 className="text-2xl font-bold">Your Comparison</h2>
+          <div className="p-6 rounded-2xl bg-[#1A1410]/25 backdrop-blur-md border border-white/15 space-y-4">
+            <h2
+              className="text-xl font-bold tracking-widest uppercase"
+              style={{ fontFamily: '"Orbitron", sans-serif' }}
+            >
+              Your Comparison
+            </h2>
 
-            <div className="p-4 rounded-xl bg-black/45 border border-[#D97A5A]/40 space-y-1">
+            <div className="p-4 rounded-xl bg-black/25 backdrop-blur-sm border border-[#D97A5A]/40 space-y-1">
               <div className="text-xs font-bold uppercase tracking-wider text-[#D97A5A]">
                 Money-Guilt Receipt
               </div>
@@ -640,8 +719,11 @@ export default function App() {
                 <span>R1: {r1[s.id]} → R2: {r2[s.id]}</span>
               </div>
             ))}
-            <button onClick={() => { window.location.hash = "#results"; }} className="w-full py-3 rounded-full bg-[#CFA268] text-[#14100C] font-bold">
-              Open Live Results Wall →
+            <button
+              onClick={() => { window.location.hash = "#results"; }}
+              className="w-full py-3 rounded-full bg-[#1CCCC5] text-[#14100C] font-bold uppercase"
+            >
+              Open Live Results Wall 
             </button>
           </div>
         )}
